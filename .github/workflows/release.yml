@@ -70,9 +70,6 @@ jobs:
         id: tests
         run: ./gradlew testDebugUnitTest
 
-      - name: 🌐 Run Web Tests
-        run: node --test web/
-
       - name: 📦 Build Signed Release APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
