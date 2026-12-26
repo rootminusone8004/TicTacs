@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -42,8 +43,26 @@ import com.rootminusone8004.tictacs.game.Outcome
 import com.rootminusone8004.tictacs.game.Player
 import com.rootminusone8004.tictacs.viewmodel.GameSettings
 import com.rootminusone8004.tictacs.viewmodel.GameUiState
+import com.rootminusone8004.tictacs.viewmodel.Opponent
 
 @OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun AppBar(title: String, onBack: () -> Unit) {
+    TopAppBar(
+        title = { Text(title) },
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(painterResource(R.drawable.ic_back), stringResource(R.string.button_back))
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            titleContentColor = MaterialTheme.colorScheme.onPrimary,
+            navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+        ),
+    )
+}
+
 @Composable
 fun GameScreen(
     state: GameUiState,
@@ -51,23 +70,19 @@ fun GameScreen(
     onUndo: () -> Unit,
     onRestart: () -> Unit,
     onBack: () -> Unit,
+    /** Shown instead of the usual hint, such as a lost connection. */
+    notice: String? = null,
+    /** The board waits, for example until the friend is back. */
+    isOnHold: Boolean = false,
+    /** Time left for the current move, if it is limited. */
+    clock: String? = null,
+    /** Offers the invite again, when a friend may need it to come back. */
+    onShowInvite: (() -> Unit)? = null,
+    /** Wins the game, once the friend has been away too long. */
+    onClaimWin: (() -> Unit)? = null,
 ) {
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(painterResource(R.drawable.ic_back), stringResource(R.string.button_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-            )
-        },
+        topBar = { AppBar(stringResource(R.string.app_name), onBack) },
     ) { padding ->
         BoxWithConstraints(
             modifier = Modifier.fillMaxSize().padding(padding).padding(8.dp),
@@ -76,8 +91,8 @@ fun GameScreen(
             val board = @Composable { modifier: Modifier ->
                 SuperBoard(
                     game = state.game,
-                    // While the computer thinks, nothing is highlighted or tappable.
-                    enabled = !state.isComputerTurn,
+                    // While waiting for the opponent, nothing is highlighted or tappable.
+                    enabled = !state.isOpponentTurn && !isOnHold,
                     onMove = onMove,
                     modifier = modifier,
                 )
@@ -93,8 +108,8 @@ fun GameScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         ScoreRow(state)
-                        Status(state)
-                        Controls(state, onUndo, onRestart)
+                        Status(state, notice, clock)
+                        Controls(state, isOnHold, onUndo, onRestart, onShowInvite, onClaimWin)
                     }
                 }
             } else {
@@ -104,10 +119,10 @@ fun GameScreen(
                     verticalArrangement = Arrangement.SpaceEvenly,
                 ) {
                     ScoreRow(state)
-                    Status(state)
+                    Status(state, notice, clock)
                     // Gives up height first, so the buttons stay on screen in short windows.
                     board(Modifier.weight(1f, fill = false))
-                    Controls(state, onUndo, onRestart)
+                    Controls(state, isOnHold, onUndo, onRestart, onShowInvite, onClaimWin)
                 }
             }
         }
@@ -116,9 +131,10 @@ fun GameScreen(
 
 @Composable
 private fun playerName(player: Player, settings: GameSettings): String = when {
-    !settings.vsComputer -> player.name
-    player == settings.computer -> stringResource(R.string.player_computer, player.name)
-    else -> stringResource(R.string.player_you, player.name)
+    settings.opponent == Opponent.SAME_PHONE -> player.name
+    player != settings.opponentSide -> stringResource(R.string.player_you, player.name)
+    settings.opponent == Opponent.COMPUTER -> stringResource(R.string.player_computer, player.name)
+    else -> stringResource(R.string.player_friend, player.name)
 }
 
 @Composable
@@ -169,60 +185,90 @@ private fun ScoreCard(label: String, value: Int, color: Color, isActive: Boolean
 }
 
 @Composable
-private fun Status(state: GameUiState) {
+private fun Status(state: GameUiState, notice: String?, clock: String?) {
     val game = state.game
+    val opponent = state.settings.opponent
     val winner = game.outcome.winner
     val title = when {
         game.outcome == Outcome.DRAW -> stringResource(R.string.status_draw)
-        winner != null && !state.settings.vsComputer -> stringResource(R.string.status_won, winner.name)
-        winner != null && winner == state.settings.computer -> stringResource(R.string.status_computer_won)
-        winner != null -> stringResource(R.string.status_you_won)
-        state.isComputerTurn -> stringResource(R.string.status_thinking)
-        state.settings.vsComputer -> stringResource(R.string.status_your_turn)
-        else -> stringResource(R.string.status_turn, game.currentPlayer.name)
+        opponent == Opponent.SAME_PHONE ->
+            stringResource(if (winner != null) R.string.status_won else R.string.status_turn, (winner ?: game.currentPlayer).name)
+        winner != null && winner != state.settings.opponentSide -> stringResource(R.string.status_you_won)
+        winner != null ->
+            stringResource(if (opponent == Opponent.COMPUTER) R.string.status_computer_won else R.string.status_friend_won)
+        state.isOpponentTurn ->
+            stringResource(if (opponent == Opponent.COMPUTER) R.string.status_thinking else R.string.status_friend_turn)
+        else -> stringResource(R.string.status_your_turn)
     }
     val hint = when {
-        game.isOver || state.isComputerTurn -> ""
+        notice != null -> notice
+        game.isOver || state.isOpponentTurn -> ""
         game.forcedBoard == null -> stringResource(R.string.hint_any_board)
         else -> stringResource(R.string.hint_forced_board)
     }
-    Column(
-        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
-            liveRegion = LiveRegionMode.Polite
-        },
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = when {
-                game.outcome == Outcome.DRAW -> MaterialTheme.colorScheme.onBackground
-                else -> (winner ?: game.currentPlayer).color
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+                liveRegion = LiveRegionMode.Polite
             },
-            textAlign = TextAlign.Center,
-        )
-        // Kept even when empty, so the board does not jump between turns.
-        Text(
-            text = hint,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = when {
+                    game.outcome == Outcome.DRAW -> MaterialTheme.colorScheme.onBackground
+                    else -> (winner ?: game.currentPlayer).color
+                },
+                textAlign = TextAlign.Center,
+            )
+            // Kept even when empty, so the board does not jump between turns.
+            Text(
+                text = hint,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        // Outside the live region, or a screen reader would read it out every second.
+        if (opponent == Opponent.ONLINE) {
+            Text(clock.orEmpty(), style = MaterialTheme.typography.titleMedium)
+        }
     }
 }
 
 @Composable
-private fun Controls(state: GameUiState, onUndo: () -> Unit, onRestart: () -> Unit) {
+private fun Controls(
+    state: GameUiState,
+    isOnHold: Boolean,
+    onUndo: () -> Unit,
+    onRestart: () -> Unit,
+    onShowInvite: (() -> Unit)?,
+    onClaimWin: (() -> Unit)?,
+) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        // Online there may be no buttons; the height is kept so the board does not jump.
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (state.game.isOver) {
-            Button(onClick = onRestart, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.medium) {
+        if (onClaimWin != null) {
+            Button(onClick = onClaimWin, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.medium) {
+                Text(stringResource(R.string.button_claim_win))
+            }
+        }
+        if (onShowInvite != null) {
+            ControlButton(R.string.button_show_invite, enabled = true, onShowInvite, Modifier.weight(1f))
+        } else if (state.game.isOver) {
+            Button(
+                onClick = onRestart,
+                modifier = Modifier.weight(1f),
+                enabled = !isOnHold,
+                shape = MaterialTheme.shapes.medium,
+            ) {
                 Text(stringResource(R.string.button_play_again))
             }
-        } else {
+        } else if (state.settings.opponent != Opponent.ONLINE) {
             ControlButton(R.string.button_undo, enabled = state.canUndo, onUndo, Modifier.weight(1f))
             ControlButton(R.string.button_restart, enabled = state.canContinue, onRestart, Modifier.weight(1f))
         }

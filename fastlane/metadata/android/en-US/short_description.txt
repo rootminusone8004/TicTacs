@@ -1,1 +1,1 @@
-A simple offline super tic-tac-toe game
+A simple super tic-tac-toe game

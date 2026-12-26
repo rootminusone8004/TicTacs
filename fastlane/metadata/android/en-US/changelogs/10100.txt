@@ -1,0 +1,4 @@
+Play online
+- Play with a friend on another phone, through your own relay
+- Join by scanning a QR code or with an invite message
+- Dropped connections reconnect by themselves

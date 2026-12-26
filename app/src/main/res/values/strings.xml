@@ -16,6 +16,8 @@
     <string name="button_continue">Continue game</string>
     <string name="button_rules">How to play</string>
 
+    <string name="button_play_online">Play online</string>
+
     <string name="button_back">Back</string>
     <string name="button_undo">Undo</string>
     <string name="button_restart">Restart</string>
@@ -25,6 +27,9 @@
     <string name="player_you">You (%1$s)</string>
     <string name="player_computer">Computer (%1$s)</string>
 
+    <string name="player_friend">Friend (%1$s)</string>
+    <string name="status_friend_turn">Your friend\'s turn</string>
+    <string name="status_friend_won">Your friend wins</string>
     <string name="status_turn">%1$s to move</string>
     <string name="status_your_turn">Your turn</string>
     <string name="status_thinking">Computer is thinking…</string>
@@ -43,4 +48,58 @@
     <string name="rules_title">How to play</string>
     <string name="rules_text">The big board is made of nine small tic-tac-toe boards.\n\n• Get three in a row on a small board to win it.\n\n• Win three small boards in a row to win the game.\n\n• The square you pick decides where your opponent plays next. Pick a top-right square, and they must play in the top-right board.\n\n• If that board is already won or full, they can play in any open board.\n\n• If no one can get three boards in a row, the game is a draw.</string>
     <string name="rules_close">Got it</string>
+
+    <string name="online_title">Play online</string>
+    <string name="online_choice">Game</string>
+    <string name="online_create">Create</string>
+    <string name="online_join">Join</string>
+    <string name="online_relay">Relay address</string>
+    <string name="online_relay_example">For example name.ngrok-free.app</string>
+    <string name="online_relay_error">Enter an address like name.ngrok-free.app</string>
+    <string name="online_create_info">Create a game, then let your friend scan its code. Both phones meet at a relay, a small program you or your friend runs.</string>
+    <string name="online_friend">Friend</string>
+    <string name="button_create_game">Create game</string>
+    <string name="button_scan">Scan QR code</string>
+    <string name="scan_prompt">Point the camera at the code on your friend\'s phone</string>
+    <string name="scan_not_invite">That is not a TicTacs invite.</string>
+    <string name="online_or_type">Or enter it yourself</string>
+    <string name="online_key">Secret key or pasted invite</string>
+    <string name="online_key_error">Enter the 6-character key, or paste the whole invite</string>
+    <string name="button_join_game">Join game</string>
+    <string name="button_cancel">Cancel</string>
+
+    <string name="lobby_scan">Let your friend scan this</string>
+    <string name="lobby_key">Secret key: %1$s</string>
+    <string name="lobby_relay">Relay: %1$s</string>
+    <string name="qr_description">QR code to join this game</string>
+    <string name="button_show_invite">Show invite</string>
+    <string name="button_share">Share invite</string>
+    <string name="share_text">Join my TicTacs game! In TicTacs, open Play online, choose Join, and paste this message.\n\n%1$s</string>
+
+    <string name="link_connecting">Connecting to the relay…</string>
+    <string name="link_waiting">Waiting for your friend…</string>
+    <string name="link_waiting_again">Your friend is not connected. Waiting for them to return…</string>
+    <string name="link_reconnecting">Connection lost. Reconnecting…</string>
+    <string name="fail_relay_unreachable">Could not reach the relay. Check its address, that it is running, and that you are online.</string>
+    <string name="fail_relay_busy">The relay is full. Try again later.</string>
+    <string name="fail_relay_version">The relay does not match this version of TicTacs.</string>
+    <string name="fail_no_game">No game found for this key. Ask your friend to keep the game open, then try again.</string>
+    <string name="fail_key_taken">This key is already in use. Create a new game.</string>
+    <string name="fail_game_full">Someone else is already playing this game.</string>
+    <string name="fail_app_version">You and your friend need the same version of TicTacs.</string>
+    <string name="fail_friend_left">Your friend left the game.</string>
+
+    <string name="leave_title">Leave the game?</string>
+    <string name="leave_text">This ends the match for both of you.</string>
+    <string name="leave_text_forfeit">Your friend wins this game if you leave now.</string>
+    <string name="claim_soon">Your friend is away. If they are not back in a minute, you can claim the win.</string>
+    <string name="claim_ready">Your friend is still away. Claim the win, or keep waiting.</string>
+    <string name="claim_slow">Your friend ran out of time. Claim the win, or keep waiting.</string>
+    <string name="turn_clock">Time to move: %1$s</string>
+    <string name="turn_over">Time is up! Move now, before your friend claims the win.</string>
+    <string name="button_claim_win">Claim win</string>
+    <string name="forfeit_friend">Your friend left or ran out of time.</string>
+    <string name="forfeit_you">You left or ran out of time.</string>
+    <string name="button_leave">Leave</string>
+    <string name="button_stay">Stay</string>
 </resources>

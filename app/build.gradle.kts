@@ -100,8 +100,17 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
 
+    // Online play: a WebSocket to the relay
+    implementation(libs.okhttp)
+
+    // QR codes: drawing an invite, and scanning a friend's
+    implementation(libs.zxing.core)
+    implementation(libs.zxing.embedded)
+
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
+    // Real org.json for plain unit tests (android.jar only has stubs).
+    testImplementation(libs.org.json)
     // Runs the Compose UI tests on the JVM, without an emulator.
     testImplementation(libs.robolectric)
     testImplementation(platform(libs.compose.bom))

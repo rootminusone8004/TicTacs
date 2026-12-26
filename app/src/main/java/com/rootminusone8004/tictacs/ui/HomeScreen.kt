@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.rootminusone8004.tictacs.R
 import com.rootminusone8004.tictacs.game.Difficulty
 import com.rootminusone8004.tictacs.viewmodel.GameSettings
+import com.rootminusone8004.tictacs.viewmodel.Opponent
 
 @Composable
 fun HomeScreen(
@@ -48,6 +49,7 @@ fun HomeScreen(
     onSettingsChange: (GameSettings) -> Unit,
     onStart: () -> Unit,
     onContinue: () -> Unit,
+    onPlayOnline: () -> Unit,
 ) {
     var showRules by rememberSaveable { mutableStateOf(false) }
 
@@ -96,6 +98,9 @@ fun HomeScreen(
                     Text(stringResource(R.string.button_start))
                 }
             }
+            OutlinedButton(onClick = onPlayOnline, modifier = buttonModifier, shape = MaterialTheme.shapes.medium) {
+                Text(stringResource(R.string.button_play_online), color = MaterialTheme.colorScheme.onBackground)
+            }
             TextButton(onClick = { showRules = true }) {
                 Text(stringResource(R.string.button_rules), color = MaterialTheme.colorScheme.secondary)
             }
@@ -115,11 +120,11 @@ private fun SettingsCard(
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Choice(
                 title = R.string.home_opponent,
-                options = listOf(true to R.string.home_computer, false to R.string.home_friend),
-                selected = settings.vsComputer,
-                onSelect = { onChange(settings.copy(vsComputer = it)) },
+                options = listOf(Opponent.COMPUTER to R.string.home_computer, Opponent.SAME_PHONE to R.string.home_friend),
+                selected = settings.opponent,
+                onSelect = { onChange(settings.copy(opponent = it)) },
             )
-            if (settings.vsComputer) {
+            if (settings.opponent == Opponent.COMPUTER) {
                 Choice(
                     title = R.string.home_difficulty,
                     options = listOf(
@@ -142,7 +147,7 @@ private fun SettingsCard(
 }
 
 @Composable
-private fun <T> Choice(
+internal fun <T> Choice(
     @StringRes title: Int,
     options: List<Pair<T, Int>>,
     selected: T,

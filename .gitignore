@@ -61,6 +61,11 @@ release_body.md
 __pycache__/
 *.pyc
 
+# Relay: ngrok and the address it was given
+relay/ngrok
+relay/*.tgz
+relay/.ngrok-domain
+
 # Operating system
 .DS_Store
 Thumbs.db

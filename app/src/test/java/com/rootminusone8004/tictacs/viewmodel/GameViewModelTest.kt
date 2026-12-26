@@ -45,7 +45,7 @@ class GameViewModelTest {
     fun `the computer answers, and undo takes back both moves`() = runTest(dispatcher) {
         val vm = viewModel()
         vm.play(Move(4, 4))
-        assertTrue(vm.state.isComputerTurn)
+        assertTrue(vm.state.isOpponentTurn)
         assertFalse(vm.state.canUndo)
         vm.play(vm.state.game.legalMoves().first()) // Ignored: it is not our turn.
         assertEquals(1, vm.state.moves.size)
@@ -75,7 +75,7 @@ class GameViewModelTest {
 
     @Test
     fun `two people alternate, and undo takes back one move`() = runTest(dispatcher) {
-        val vm = viewModel(GameSettings(vsComputer = false))
+        val vm = viewModel(GameSettings(opponent = Opponent.SAME_PHONE))
         vm.play(Move(4, 4))
         vm.play(Move(4, 0))
         advanceUntilIdle()
@@ -87,7 +87,7 @@ class GameViewModelTest {
 
     @Test
     fun `a finished game scores once, and the score outlives a new game`() = runTest(dispatcher) {
-        val vm = viewModel(GameSettings(vsComputer = false))
+        val vm = viewModel(GameSettings(opponent = Opponent.SAME_PHONE))
         val random = Random(3)
         while (!vm.state.game.isOver) vm.play(vm.state.game.legalMoves().random(random))
         val expected = Score().plus(vm.state.game.outcome)

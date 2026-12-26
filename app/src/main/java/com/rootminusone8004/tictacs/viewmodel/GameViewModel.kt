@@ -20,15 +20,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+enum class Opponent { COMPUTER, SAME_PHONE, ONLINE }
+
 data class GameSettings(
-    val vsComputer: Boolean = true,
+    val opponent: Opponent = Opponent.COMPUTER,
     val difficulty: Difficulty = Difficulty.MEDIUM,
     val humanMovesFirst: Boolean = true,
 ) {
-    /** The side the computer plays, or null when two people play. X always moves first. */
-    val computer: Player?
+    /** The side not played on this phone, or null when both are. X always moves first. */
+    val opponentSide: Player?
         get() = when {
-            !vsComputer -> null
+            opponent == Opponent.SAME_PHONE -> null
             humanMovesFirst -> Player.O
             else -> Player.X
         }
@@ -50,16 +52,20 @@ data class GameUiState(
     val score: Score = Score(),
     val isPlaying: Boolean = false,
 ) {
-    val isComputerTurn: Boolean get() = !game.isOver && game.currentPlayer == settings.computer
+    val isOpponentTurn: Boolean get() = !game.isOver && game.currentPlayer == settings.opponentSide
 
     /** Against the computer an undo takes back its reply too, so it needs two moves. */
     val canUndo: Boolean
-        get() = !game.isOver && !isComputerTurn && moves.size >= if (settings.vsComputer) 2 else 1
+        get() = !game.isOver && !isOpponentTurn && when (settings.opponent) {
+            Opponent.COMPUTER -> moves.size >= 2
+            Opponent.SAME_PHONE -> moves.isNotEmpty()
+            Opponent.ONLINE -> false
+        }
 
     val canContinue: Boolean get() = moves.isNotEmpty() && !game.isOver
 }
 
-/** Holds the current game, and keeps it across rotation and process death. */
+/** Holds the game played on this phone, against the computer or a friend, and keeps it across rotation and process death. */
 class GameViewModel @JvmOverloads constructor(
     private val savedState: SavedStateHandle,
     private val computerPlayer: ComputerPlayer = ComputerPlayer(),
@@ -94,7 +100,7 @@ class GameViewModel @JvmOverloads constructor(
 
     fun play(move: Move) {
         val state = _uiState.value
-        if (state.isComputerTurn || !state.game.isLegal(move)) return
+        if (state.isOpponentTurn || !state.game.isLegal(move)) return
         applyMove(move)
         playComputerTurn()
     }
@@ -102,13 +108,13 @@ class GameViewModel @JvmOverloads constructor(
     fun undo() {
         val state = _uiState.value
         if (!state.canUndo) return
-        val moves = state.moves.dropLast(if (state.settings.vsComputer) 2 else 1)
+        val moves = state.moves.dropLast(if (state.settings.opponent == Opponent.COMPUTER) 2 else 1)
         setState(state.copy(moves = moves, game = GameState.replay(moves)))
     }
 
     private fun playComputerTurn() {
         val state = _uiState.value
-        if (!state.isComputerTurn || !state.isPlaying && state.moves.isEmpty()) return
+        if (!state.isOpponentTurn || !state.isPlaying && state.moves.isEmpty()) return
         computerJob = viewModelScope.launch {
             // A short pause lets the player see their own move land first.
             delay(COMPUTER_PAUSE_MS)
@@ -127,7 +133,7 @@ class GameViewModel @JvmOverloads constructor(
 
     private fun setState(state: GameUiState) {
         _uiState.update { state }
-        savedState[KEY_VS_COMPUTER] = state.settings.vsComputer
+        savedState[KEY_OPPONENT] = state.settings.opponent.name
         savedState[KEY_DIFFICULTY] = state.settings.difficulty.name
         savedState[KEY_HUMAN_FIRST] = state.settings.humanMovesFirst
         savedState[KEY_MOVES] = state.moves.map(Move::index).toIntArray()
@@ -140,7 +146,7 @@ class GameViewModel @JvmOverloads constructor(
         val defaults = GameSettings()
         return GameUiState(
             settings = GameSettings(
-                vsComputer = savedState[KEY_VS_COMPUTER] ?: defaults.vsComputer,
+                opponent = savedState.get<String>(KEY_OPPONENT)?.let(Opponent::valueOf) ?: defaults.opponent,
                 difficulty = savedState.get<String>(KEY_DIFFICULTY)?.let(Difficulty::valueOf)
                     ?: defaults.difficulty,
                 humanMovesFirst = savedState[KEY_HUMAN_FIRST] ?: defaults.humanMovesFirst,
@@ -154,7 +160,7 @@ class GameViewModel @JvmOverloads constructor(
 
     private companion object {
         const val COMPUTER_PAUSE_MS = 450L
-        const val KEY_VS_COMPUTER = "vsComputer"
+        const val KEY_OPPONENT = "opponent"
         const val KEY_DIFFICULTY = "difficulty"
         const val KEY_HUMAN_FIRST = "humanFirst"
         const val KEY_MOVES = "moves"

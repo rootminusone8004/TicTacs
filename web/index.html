@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TicTacs</title>
+<link rel="icon" href="../fastlane/metadata/android/en-US/images/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="back" class="icon" aria-label="Back" hidden>←</button>
+  <h1>TicTacs</h1>
+</header>
+
+<main id="home">
+  <p class="muted center">Nine boards. One winner.</p>
+  <section class="card">
+    <h2>On this computer</h2>
+    <fieldset><legend>Opponent</legend>
+      <label><input type="radio" name="opponent" value="computer" checked><span>Computer</span></label>
+      <label><input type="radio" name="opponent" value="friend"><span>Friend</span></label>
+    </fieldset>
+    <div id="computer-options">
+      <fieldset><legend>Difficulty</legend>
+        <label><input type="radio" name="level" value="easy"><span>Easy</span></label>
+        <label><input type="radio" name="level" value="medium" checked><span>Medium</span></label>
+        <label><input type="radio" name="level" value="hard"><span>Hard</span></label>
+      </fieldset>
+      <fieldset><legend>First move</legend>
+        <label><input type="radio" name="first" value="you" checked><span>You</span></label>
+        <label><input type="radio" name="first" value="computer"><span>Computer</span></label>
+      </fieldset>
+    </div>
+    <button id="start" class="primary">Start game</button>
+  </section>
+
+  <section class="card" id="resume-card" hidden>
+    <h2>Unfinished game</h2>
+    <p class="muted">Your game with the phone is still open. If you stay away, the other player can claim the win.</p>
+    <button id="resume" class="primary">Continue game</button>
+  </section>
+
+  <section class="card">
+    <h2>With a phone</h2>
+    <p class="muted">Play against the TicTacs app on any network. Both sides meet at your relay.</p>
+    <label class="field">Relay address
+      <input id="relay" type="text" placeholder="name.ngrok-free.app" autocomplete="off" spellcheck="false">
+    </label>
+    <button id="create" class="primary">Create game and show QR code</button>
+    <p class="muted">Or join a game created on the phone:</p>
+    <label class="field">Secret key or pasted invite
+      <input id="key" type="text" placeholder="K7Q2MX" autocomplete="off" spellcheck="false">
+    </label>
+    <button id="join">Join game</button>
+    <p id="form-error" class="error" role="alert"></p>
+  </section>
+
+  <details class="card">
+    <summary>How to play</summary>
+    <ul>
+      <li>Get three in a row on a small board to win it. Win three small boards in a row to win the game.</li>
+      <li>The square you pick decides where your opponent plays next. Pick a top-right square, and they must play in the top-right board.</li>
+      <li>If that board is already won or full, they can play in any open board.</li>
+    </ul>
+  </details>
+</main>
+
+<main id="lobby" class="center" hidden>
+  <div id="invite">
+    <h2>Scan this with your phone</h2>
+    <p class="muted">In TicTacs: Play online → Join → Scan QR code</p>
+    <canvas id="qr" role="img" aria-label="QR code to join this game"></canvas>
+    <p class="key">Secret key: <strong id="lobby-key"></strong></p>
+    <p class="muted">Relay: <span id="lobby-relay"></span></p>
+  </div>
+  <p id="lobby-status" role="status"></p>
+</main>
+
+<main id="game" hidden>
+  <div id="scores">
+    <div class="score X"><span id="name-X"></span><strong id="score-X"></strong></div>
+    <div class="score"><span>Draws</span><strong id="score-draws"></strong></div>
+    <div class="score O"><span id="name-O"></span><strong id="score-O"></strong></div>
+  </div>
+  <div class="center" role="status">
+    <h2 id="status"></h2>
+    <p id="hint" class="muted"></p>
+  </div>
+  <p id="clock" class="center"></p>
+  <div id="board"></div>
+  <div id="controls">
+    <button id="undo">Undo</button>
+    <button id="restart">Restart</button>
+    <button id="claim" class="primary">Claim win</button>
+    <button id="again" class="primary">Play again</button>
+  </div>
+</main>
+
+<script src="rules.js"></script>
+<script src="online.js"></script>
+<script src="qr.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

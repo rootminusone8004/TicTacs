@@ -2,21 +2,24 @@
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-004D40.svg)
 &nbsp;&nbsp;
-![release: 1.0.0](https://img.shields.io/badge/release-1.0.0-blue.svg)
+![release: 1.1.0](https://img.shields.io/badge/release-1.1.0-blue.svg)
 
 <img src="fastlane/metadata/android/en-US/images/icon.png" alt="TicTacs" width="50">
 
-TicTacs is a **simple, offline super tic-tac-toe game**: nine small boards inside one big board.
-Play against the computer or with a friend on the same phone. No internet, no ads, no tracking.
+TicTacs is a **simple super tic-tac-toe game**: nine small boards inside one big board.
+Play against the computer, with a friend on the same phone, or online with a friend anywhere. No ads, no tracking, no accounts.
 
 ## ⭕ What is it?
 
 - 🧠 Deeper than tic-tac-toe — The square you pick decides which board your opponent plays in next.
 - 🤖 Computer opponent — Easy, Medium or Hard.
 - 👥 Two players — Share one phone with a friend.
+- 🌍 Online — Play a friend on another phone through your own relay, e.g. Termux + ngrok (see [relay/README.md](relay/README.md)).
+- 📷 Easy to join — Scan the QR code on your friend's phone, or send them an invite.
+- 💻 On a computer too — Open [web/index.html](web/index.html) in a browser to play there, or against the app.
 - ↩️ Forgiving — Undo a move, or leave and continue later.
-- 📶 Offline — Works without internet.
-- 🔐 Private — No data collection and no permissions to grant.
+- 📶 Offline — Everything except online play works without internet.
+- 🔐 Private — No data collection. Online games are encrypted, and the camera is only used to scan a QR code.
 
 ## 📱 Screenshots
 
