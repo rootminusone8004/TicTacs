@@ -1,1 +1,66 @@
+# Local instructions
 CLAUDE.md
+
+# Gradle and Kotlin
+.gradle/
+.kotlin/
+build/
+
+# Local configuration (SDK path)
+local.properties
+
+# Signing keys and secrets: never commit these
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pepk
+.env
+.env.*
+google-services.json
+*service-account*.json
+
+# Build outputs
+*.apk
+*.aab
+*.apks
+*.dm
+output-metadata.json
+
+# Android Studio and IntelliJ
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Other editors
+.vscode/
+.settings/
+.classpath
+.project
+*.swp
+*~
+
+# Logs, crashes and profiling
+*.log
+*.hprof
+hs_err_pid*
+replay_pid*
+
+# fastlane and Ruby
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/test_output/
+.bundle/
+vendor/bundle/
+
+# Files made by the release workflow
+artifacts/
+release_body.md
+__pycache__/
+*.pyc
+
+# Operating system
+.DS_Store
+Thumbs.db

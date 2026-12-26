@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only the window shown before Compose draws; the app theme is in ui/Theme.kt. -->
+    <style name="Theme.TicTacs" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/dark_background</item>
+    </style>
+</resources>

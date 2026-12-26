@@ -1,0 +1,6 @@
+First release
+- Super tic-tac-toe: nine boards in one
+- Play against the computer on Easy, Medium or Hard
+- Play with a friend on the same phone
+- Undo, restart and continue a game
+- Running score and built-in rules

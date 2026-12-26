@@ -1,0 +1,12 @@
+TicTacs is super tic-tac-toe: nine small boards inside one big board. Win three small boards in a row to win the game.
+
+The twist: the square you pick decides which board your opponent plays in next. Every move is both an attack and an invitation.
+
+Features:
+- Play against the computer on Easy, Medium or Hard
+- Play with a friend on the same phone
+- Undo moves, or leave a game and continue it later
+- Running score of wins and draws
+- Rules built into the app
+
+It is a simple offline application. No internet, no ads, no tracking, and no permissions to grant.
